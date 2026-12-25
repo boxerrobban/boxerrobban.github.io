@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Johan's pocket player</title>
+<meta name="claude:search" content="A personal portfolio website whose homepage is a retro early-2000s music player in blue plastic with a click wheel and a pixel screen, on a red background. Drag round the wheel to move through nested menus, open projects from a now-playing screen, or play a small boxing game starring a boxer dog. Includes a plain project list and a case study of a light-up tabletop game panel.">
+<meta name="description" content="Johan designs circuit boards and studies how people use them.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Permanent+Marker&family=Pixelify+Sans:wght@400;600&family=Source+Sans+3:wght@400;600;700&display=swap">
+<style>
+/* Boxing-glove red leads, screen blue supports, white plastic is the object */
+:root{color-scheme:light;--ink:#1b1c22;--red:#cf2019;--dark:#8f0f0c;--blue:#bcd7e8;--mid:#2f6f9c;--paper:#fff;--body:"Source Sans 3","Myriad Pro","Segoe UI",sans-serif;--pixel:"Pixelify Sans","Courier New",monospace}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font:18px/1.55 var(--body);overflow-x:clip}
+h1,h2,h3{line-height:1.08;margin:0;font-weight:700;letter-spacing:-.01em;text-wrap:balance}
+h1{font-size:clamp(38px,5vw,54px)}h2{font-size:clamp(28px,3.6vw,38px)}h3{font-size:21px;line-height:1.25}
+p{margin:0;max-width:64ch}a{color:inherit}
+svg{display:block;max-width:100%}
+.wrap{max-width:1160px;margin:auto;padding-inline:max(5vw,18px)}
+:focus-visible{outline:3px solid var(--mid);outline-offset:3px;border-radius:6px}
+.plain{display:inline-flex;align-items:center;min-height:44px;font-weight:600;text-underline-offset:4px}
+[data-view=home] article.project,[data-view=project] .home,[data-view=project] article.project:not(.open){display:none}
+.todo{background:#fff3b8;color:var(--ink);border:2px dashed #a88400;border-radius:8px;padding:10px 14px;font-size:16px;line-height:1.45}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main id="top">
+<div class="home">
+
+<style>
+.hero{position:relative;overflow:hidden;background:var(--red);color:#fff}
+.hero::before{content:"";position:absolute;inset:0;background:radial-gradient(circle,#a81510 30%,transparent 32%) 0 0/16px 16px;-webkit-mask:linear-gradient(200deg,transparent 45%,#000);mask:linear-gradient(200deg,transparent 45%,#000)}
+.hero :focus-visible{outline-color:#fff}
+.stage{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:clamp(24px,6vw,96px);min-height:min(840px,100vh);padding-block:clamp(30px,5vw,60px);align-items:center}
+.intro{align-self:stretch;display:flex;flex-direction:column;justify-content:space-between;gap:30px}
+.intro h1+p{margin:16px 0;font-size:20px;line-height:1.45;max-width:32ch}
+.cd{width:min(330px,100%);transform:rotate(-9deg);margin:0 0 -110px -40px}
+.cd svg{width:100%;height:auto}
+
+.player{position:relative;width:min(336px,88vw);padding:24px 24px 20px;border-radius:44px;color:var(--ink);background:linear-gradient(115deg,#4d93c9,#2468a3 45%,#174a7c);box-shadow:inset 0 0 0 3px #7db6df,0 0 0 5px #aeb4bb,0 0 0 7px #e9ecef,0 0 0 9px #7f868e,22px 30px 0 5px #7d0b08}
+.cable{position:absolute;right:52px;top:-150px;width:620px;height:760px;max-width:none;z-index:-1;pointer-events:none}
+.player{z-index:0}
+.bezel{background:#23262c;border-radius:16px;padding:9px;box-shadow:inset 0 4px 0 #0d0f12,0 2px 0 #7db6df}
+.lcd{--px:#16293a;--glow:#b9d9ee;position:relative;border-radius:8px;overflow:hidden;background:var(--glow);color:var(--px);font-family:var(--pixel)}
+.lcd.dim{--glow:#aeb9a6}
+.lcd::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(#fff2 0 1px,transparent 1px 3px),repeating-linear-gradient(90deg,#fff2 0 1px,transparent 1px 3px)}
+.lcd header{display:grid;grid-template-columns:34px 1fr 34px;align-items:center;height:32px;padding:0 9px;border-bottom:2px solid var(--px);font-size:18px;font-weight:600;text-align:center}
+.lcd header svg{fill:var(--px)}
+#view{height:200px;overflow:hidden;position:relative}
+#view>*{height:200px}
+#view>.fwd{animation:in .18s steps(6)}#view>.bck{animation:out .18s steps(6)}
+@keyframes in{from{transform:translateX(100%)}}@keyframes out{from{transform:translateX(-100%)}}
+.menu{list-style:none;margin:0;padding:0;overflow:hidden}
+.menu a,.menu button{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;justify-content:space-between;width:100%;height:40px;padding:0 11px;font-size:21px}
+.menu .on{background:var(--px);color:var(--glow)}
+.menu .sub::after{content:"";width:9px;height:9px;border:solid currentColor;border-width:3px 3px 0 0;transform:rotate(45deg);margin-right:3px}
+.now{padding:12px;display:flex;flex-direction:column;justify-content:space-between}
+.now>div{display:grid;grid-template-columns:96px 1fr;gap:12px;align-items:center;font-size:17px;line-height:1.2}
+.now .art{border:2px solid var(--px);height:96px;overflow:hidden;filter:grayscale(1) contrast(1.3);background:#fff}
+.now .art svg{height:100%;width:auto;max-width:none}
+.now b{display:block;font-size:21px;font-weight:600;margin-bottom:6px}
+.now .bar{height:14px;border:2px solid var(--px);display:block;padding:2px}.now .bar::before{content:"";display:block;height:100%;width:62%;background:var(--px)}
+.now .menu{height:auto}.now .menu a{justify-content:center;height:40px}
+#view canvas{display:block;width:100%;image-rendering:pixelated;cursor:pointer}
+
+.wheel{position:relative;width:216px;height:216px;margin:24px auto 16px;border-radius:50%;background:linear-gradient(150deg,#fff,#dbe2e8);box-shadow:inset 0 0 0 2px #b4bec7,0 5px 0 #123c66;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
+.wheel.drag{cursor:grabbing}
+.wheel button{all:unset;box-sizing:border-box;cursor:pointer;position:absolute;width:64px;height:50px;display:grid;place-items:center;font:700 16px var(--body);color:#4a525b}
+.wheel button svg{fill:#4a525b;width:24px;height:16px}
+.wheel button:focus-visible{outline:3px solid var(--mid)}
+.wheel button:active{color:var(--red)}.wheel button:active svg{fill:var(--red)}
+.wheel .up{left:76px;top:6px}.wheel .dn{left:76px;bottom:6px}.wheel .lf{left:4px;top:83px}.wheel .rt{right:4px;top:83px}
+.wheel #ok{left:68px;top:68px;width:80px;height:80px;border-radius:50%;background:linear-gradient(150deg,#f0463b,#c01811);box-shadow:inset 0 0 0 2px #97100b,inset 0 5px 0 #ff7d70}
+.wheel #ok:active{background:#b3140e;box-shadow:inset 0 0 0 2px #97100b}
+.grille{height:8px;width:92px;margin:auto;background:radial-gradient(circle,#0f3156 2.4px,transparent 3px) 0 0/11.5px 8px}
+@media(max-width:1040px){.cable{display:none}}
+@media(max-width:700px){.stage{grid-template-columns:minmax(0,1fr);justify-items:center;gap:30px}.intro{display:contents}.intro>div:first-child{justify-self:start}.player{order:1}.cd{order:2;width:250px;margin:6px 0 -120px}}
+</style>
+
+<section class="hero"><div class="wrap stage">
+  <div class="intro">
+    <div>
+      <h1>Hi, I'm Johan</h1>
+      <p>I design circuit boards and study how people use them. Drag around the wheel to browse, and press the red button to open.</p>
+      <a class="plain" href="#projects">Just show me the projects</a>
+    </div>
+    <div class="cd" aria-hidden="true"><svg viewBox="0 0 330 330">
+      <defs><linearGradient id="cdg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f7f9fb"/><stop offset=".45" stop-color="#cfd6dd"/><stop offset="1" stop-color="#eef1f4"/></linearGradient></defs>
+      <circle cx="171" cy="173" r="156" fill="#7d0b08"/><circle cx="162" cy="162" r="158" fill="url(#cdg)"/>
+      <path d="M162 162 60 41a158 158 0 0 1 62-32Z" fill="#c9f0e6"/><path d="M162 162 122 9a158 158 0 0 1 44-5Z" fill="#fbe3f2"/><path d="M162 162 264 283a158 158 0 0 1-62 32Z" fill="#fdf0bd"/><path d="M162 162 202 315a158 158 0 0 1-44 5Z" fill="#cfe5fb"/>
+      <circle cx="162" cy="162" r="155" fill="none" stroke="#fff" stroke-width="3"/><circle cx="162" cy="162" r="46" fill="#e9edf0" stroke="#aeb7bf" stroke-width="3"/><circle cx="162" cy="162" r="21" fill="#cf2019" stroke="#aeb7bf" stroke-width="3"/>
+      <text x="162" y="92" text-anchor="middle" font-family="'Permanent Marker',cursive" font-size="37" fill="#1f3fa8">boxerrobban</text>
+    </svg></div>
+  </div>
+  <nav class="player" id="player" aria-label="Pocket player">
+    <svg class="cable" viewBox="0 0 620 760" aria-hidden="true"><g fill="none" stroke-linecap="round"><path d="M560 160V96C560 20 470 10 400 60 300 130 330 300 230 320 130 340 110 230 190 210 280 190 270 420 200 500" stroke="#7d0b08" stroke-width="9" transform="translate(12 14)"/><path d="M560 160V96C560 20 470 10 400 60 300 130 330 300 230 320 130 340 110 230 190 210 280 190 270 420 200 500M200 500C170 540 130 540 96 526M200 500C196 550 200 590 226 616" stroke="#f7c948" stroke-width="8"/></g><rect x="548" y="112" width="24" height="46" rx="7" fill="#dfe3e7"/><rect x="188" y="482" width="24" height="34" rx="9" fill="#dfe3e7"/><g fill="#f7c948"><circle cx="84" cy="516" r="25"/><circle cx="236" cy="630" r="25"/></g><g fill="#59616a"><circle cx="78" cy="510" r="14"/><circle cx="242" cy="636" r="14"/></g></svg>
+    <div class="bezel"><div class="lcd" id="lcd">
+      <header><svg width="16" height="16" viewBox="0 0 8 8" aria-hidden="true"><path d="M1 0h2v1h1v1h1v1h1v2H5v1H4v1H3v1H1Z"/></svg><span id="ttl"></span><svg width="30" height="14" viewBox="0 0 15 7" aria-hidden="true"><path d="M0 0h13v2h2v3h-2v2H0ZM1 1v5h11V1ZM2 2h2v3H2Zm3 0h2v3H5Zm3 0h2v3H8Z" fill-rule="evenodd"/></svg></header>
+      <div id="view"></div>
+    </div></div>
+    <div class="wheel" id="wheel">
+      <button class="up" id="back" type="button">Menu</button>
+      <button class="lf" id="prev" type="button" aria-label="Previous item"><svg viewBox="0 0 24 16"><path d="M12 0v16L0 8ZM24 0v16L12 8Z"/></svg></button>
+      <button class="rt" id="next" type="button" aria-label="Next item"><svg viewBox="0 0 24 16"><path d="M0 0v16l12-8ZM12 0v16l12-8Z"/></svg></button>
+      <button class="dn" id="play" type="button" aria-label="Open selected item"><svg viewBox="0 0 24 16"><path d="M5 0v16l14-8Z"/></svg></button>
+      <button id="ok" type="button" aria-label="Open selected item"></button>
+    </div>
+    <div class="grille"></div>
+  </nav>
+</div></section>
+
+<style>
+.list{padding-block:clamp(44px,7vw,88px)}
+.list h2{margin-bottom:26px}
+.row{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(20px,4vw,52px);align-items:center;text-decoration:none}
+.row+.row{margin-top:48px}
+.row h3{font-size:clamp(25px,3vw,33px);margin-bottom:10px}
+.row b{display:inline-block;margin-top:16px;background:var(--red);color:#fff;border-radius:99px;padding:9px 22px}
+.row:hover b{background:var(--dark)}
+.about{background:var(--blue)}
+.about .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:clamp(24px,5vw,72px);align-items:end}
+.about .txt{padding-block:clamp(44px,7vw,80px);align-self:center}
+.about h2{margin-bottom:14px}.about p+p{margin-top:12px}#contact{margin-top:34px}
+.about .dog{width:100%;height:auto}
+@media(max-width:700px){.row,.about .wrap{grid-template-columns:minmax(0,1fr)}.about .dog{order:2;width:min(320px,90%);margin:auto}.about .txt{padding-bottom:0}}
+</style>
+<section class="list wrap" id="projects"><h2>Projects</h2><div id="rows"></div></section>
+<section class="about" id="about"><div class="wrap">
+  <svg class="dog" viewBox="0 0 400 400" role="img" aria-label="Boxer Robban, a boxer dog with red boxing gloves held up">
+    <path d="M76 400c0-92 44-140 124-140s124 48 124 140Z" fill="#cf8a45"/><path d="M200 262c60 0 96 24 114 74l-20 64h-64c30-40 20-104-30-138Z" fill="#b57234"/>
+    <path d="M156 268h88c4 50-10 100-44 132-34-32-48-82-44-132Z" fill="#fff"/>
+    <path d="M118 74C86 60 58 82 52 124c-4 28 4 52 16 58 18-8 44-34 58-66Z" fill="#7b4421"/><path d="M282 74c32-14 60 8 66 50 4 28-4 52-16 58-18-8-44-34-58-66Z" fill="#673618"/>
+    <path d="M200 40c62 0 98 34 100 92 2 40-8 70-28 92H128c-20-22-30-52-28-92 2-58 38-92 100-92Z" fill="#d9954e"/>
+    <path d="M200 40c62 0 98 34 100 92 2 40-8 70-28 92h-32c26-52 24-134-40-184Z" fill="#c27f3c"/>
+    <path d="M188 40h24c-2 44 4 74 16 100h-56c12-26 18-56 16-100Z" fill="#fff"/>
+    <path d="M200 134c44 0 82 22 88 68 6 42-18 66-48 66-18 0-30-6-40-16-10 10-22 16-40 16-30 0-54-24-48-66 6-46 44-68 88-68Z" fill="#33211c"/>
+    <path d="M154 262c14 26 78 26 92 0-20 6-34 0-46-10-12 10-26 16-46 10Z" fill="#5d3d31"/><path d="M168 262l5-13 7 11ZM232 262l-5-13-7 11Z" fill="#fff"/>
+    <path d="M200 196v56" stroke="#150c0a" stroke-width="5" stroke-linecap="round"/><path d="M170 164c0-14 60-14 60 0s-18 32-30 32-30-18-30-32Z" fill="#110a09"/><path d="M182 162c6-5 16-6 24-5" stroke="#8b7a75" stroke-width="5" stroke-linecap="round" fill="none"/>
+    <ellipse cx="146" cy="122" rx="19" ry="17" fill="#33211c"/><ellipse cx="254" cy="122" rx="19" ry="17" fill="#33211c"/><circle cx="148" cy="122" r="11" fill="#7a3f12"/><circle cx="252" cy="122" r="11" fill="#7a3f12"/><circle cx="149" cy="123" r="6" fill="#0d0706"/><circle cx="251" cy="123" r="6" fill="#0d0706"/><circle cx="152" cy="118" r="4" fill="#fff"/><circle cx="254" cy="118" r="4" fill="#fff"/>
+    <path d="M124 98c10-10 28-10 38 0M238 98c10-10 28-10 38 0" stroke="#7b4421" stroke-width="7" stroke-linecap="round" fill="none"/>
+    <g id="gl"><path d="M44 400c-2-24 2-44 10-56h70c8 14 10 34 8 56Z" fill="#fff"/><path d="M46 366h86" stroke="#c9ced4" stroke-width="5"/><path d="M34 292c0-42 26-64 62-64 34 0 58 22 58 58 0 30-14 54-24 62H50c-10-12-16-32-16-56Z" fill="#cf2019"/><path d="M50 348c-10-12-16-32-16-56 0-8 1-15 3-22 6 40 40 58 100 54-3 10-5 18-9 24Z" fill="#970f0b"/><path d="M112 262c22-16 50-6 48 18-2 20-26 26-46 24" fill="#e0342b" stroke="#970f0b" stroke-width="5" stroke-linecap="round"/><path d="M58 262c8-12 20-17 32-17" stroke="#ff9a90" stroke-width="8" stroke-linecap="round" fill="none"/></g>
+    <use href="#gl" transform="matrix(-1 0 0 1 400 0)"/>
+  </svg>
+  <div class="txt"><h2>About me</h2>
+    <p>I'm a UX researcher who designs circuit boards. I studied psychology, then interaction design, and taught myself electronics along the way.</p>
+    <p>Online I'm boxerrobban. As a kid I looked like Boxer Robert from the Swedish TV ads, and the nickname stuck. This is my version of him.</p>
+    <div id="contact"><h2>Contact</h2><p><a class="plain" href="https://github.com/boxerrobban472">github.com/boxerrobban472</a></p><p class="todo">Your email and LinkedIn go here.</p></div></div>
+</div></section>
+</div>
+
+<!-- ============ PROJECTS ============
+     To add one: copy a whole <article class="project">, change id, data-title and data-by,
+     and write your text. The player menu and the project list pick it up by themselves. -->
+
+<style>
+.top{background:var(--blue);padding-block:18px clamp(30px,5vw,60px)}
+.top h1{margin:14px 0 12px}.top .lead{font-size:20px;line-height:1.5;margin-bottom:28px;max-width:46ch}
+.panel svg{width:100%;height:auto}
+figure{margin:0}figcaption{font-size:15px;margin-top:10px}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px 36px;margin:0;padding-block:34px}
+.facts dt{font-weight:800}.facts dd{margin:2px 0 0}
+.sec{padding-block:clamp(28px,4vw,48px)}
+.sec>h2{margin-bottom:20px}
+.sec>p+p,.sec>p+.todo,.sec .todo{margin-top:14px}
+.steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:22px}
+.steps li{border-top:8px solid var(--mid);padding-top:14px;font-size:16px;line-height:1.5}
+.steps li:last-child{border-top-style:dotted}
+.steps h3{margin-bottom:6px}
+.why{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:34px 48px}
+.why h3{margin-bottom:8px}
+.wrong{background:var(--red);color:#fff}.wrong h2{padding-top:clamp(30px,5vw,52px);margin-bottom:22px}
+.tale{padding-bottom:clamp(34px,5vw,56px);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px 40px}
+.tale h3{margin-bottom:6px}
+.end{background:var(--ink);color:#fff;padding-block:30px}
+.end .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:14px}
+@media(max-width:820px){.steps,.facts,.tale{grid-template-columns:minmax(0,1fr)}.steps li{border-top:0;border-left:8px solid var(--mid);padding:0 0 4px 16px}.steps li:last-child{border-left-style:dotted}}
+@media(max-width:640px){.why{grid-template-columns:minmax(0,1fr)}}
+</style>
+<article class="project" id="players-atlas" data-title="Player's Atlas" data-by="Johan, Simon and Adrian">
+  <header class="top"><div class="wrap">
+    <a class="plain" href="#top">Back to the player</a>
+    <h1>Player's Atlas</h1>
+    <p class="lead">A light-up control panel that helps new players get started with Dungeons &amp; Dragons.</p>
+    <figure class="panel" data-panel><figcaption>Stand-in drawing, not the real layout. Photos are on the way.</figcaption></figure>
+  </div></header>
+  <div class="wrap">
+    <dl class="facts">
+      <div><dt>My part</dt><dd>Circuit board design in KiCad, from schematic to manufactured board</dd></div>
+      <div><dt>Team</dt><dd>Simon on firmware and wiring, Adrian on product design</dd></div>
+      <div><dt>Shown at</dt><dd>Malmö Game Week, October 2026</dd></div>
+    </dl>
+    <section class="sec">
+      <h2>From loose wires to a real board</h2>
+      <ol class="steps">
+        <li><h3>Hand-wired</h3>It started about two years ago as a school project, wired by hand.</li>
+        <li><h3>Protoboard</h3>The same idea, soldered onto a prototyping board.</li>
+        <li><h3>Test board</h3>A small ordered board with 4 illuminated buttons and 2 LEDs. It had a mistake in it (see What went wrong).</li>
+        <li><h3>Full panel</h3>56 LEDs, a rotary encoder, a slider, a small screen and an RFID reader, run by an Arduino GIGA.</li>
+        <li><h3>Next version</h3>An ESP32 module, mechanical switches, and the controller chips moved onto the board itself.</li>
+      </ol>
+      <p class="todo">Add one photo per step. The scruffy early ones matter most.</p>
+    </section>
+    <section class="sec">
+      <h2>How it works</h2>
+      <div class="why">
+        <div><h3>Two data lines, split by voltage</h3><p>The chips talk over I2C, a shared pair of wires that many parts can sit on. Not every part here runs at the same voltage, so I gave each voltage its own I2C bus instead of mixing them on one.</p></div>
+        <div><h3>An orange LED that saved a transistor</h3><p>I picked an orange LED for the slider because a pin on the microcontroller can power it directly. That's one less part to place, solder and debug.</p></div>
+        <div><h3>Driver chips for the lights and buttons</h3><p>56 LEDs would eat up the microcontroller's pins. Two HT16K33 chips and an SX1509 take that load, so the Arduino only sends them short messages.</p></div>
+        <div><h3>Plain red for the 22 general lights</h3><p class="todo">Say why you chose these: price, brightness, looks? One sentence is enough.</p></div>
+      </div>
+    </section>
+    <section class="sec">
+      <h2>How people used it</h2>
+      <p>We put the panel in front of visitors at Malmö Game Week.</p>
+      <p class="todo">Your UX section. What did people reach for first? Where did they get stuck? What did you change because of it? Two or three real observations beat a long method description.</p>
+    </section>
+  </div>
+  <section class="wrong"><div class="wrap"><h2>What went wrong</h2>
+    <div class="tale">
+      <div><h3>The mistake</h3><p>I had the wrong idea about which pins are joined together inside the switches, and I drew the test board around it.</p></div>
+      <div><h3>Finding it</h3><p>I went over the switch with a multimeter, checking which pins were really connected. They didn't match my drawing.</p></div>
+      <div><h3>The fix</h3><p>A bodge wire: one small wire soldered on by hand to make the connection the board was missing. Then I corrected the design.</p></div>
+    </div>
+  </div></section>
+  <div class="wrap"><section class="sec">
+    <h2>Look closer</h2>
+    <p class="todo">Links go here: the interactive 3D board, the schematic, and the KiCad files on GitHub.</p>
+  </section></div>
+</article>
+<footer class="end"><div class="wrap"><span>Made by Johan, also known as boxerrobban</span><a class="plain" href="#top">Back to the player</a></div></footer>
+</main>
+
+<script>
+{
+const $=i=>document.getElementById(i), esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* Stand-in picture of the panel. Delete once real photos are in. */
+const panel=()=>{
+  let s='';
+  for(let i=0;i<22;i++){const x=70+(i%11)*34,y=70+(i>10)*38,on=(i*7)%5<2;s+=`<circle cx="${x}" cy="${y}" r="10" fill="${on?'#ff3b2a':'#6d1a16'}"/><circle cx="${x-3}" cy="${y-3}" r="3" fill="#fff" opacity="${on?.8:.2}"/>`}
+  const c=['#f0463b','#bcd7e8','#f4f6f8','#f7c948'];
+  for(let i=0;i<8;i++){const x=54+(i%4)*96,y=160+(i>3)*92;s+=`<rect x="${x}" y="${y+6}" width="76" height="72" rx="14" fill="#0d1116"/><rect x="${x}" y="${y}" width="76" height="70" rx="14" fill="${c[(i*3)%4]}"/><path d="M${x+14} ${y+13}h36" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".7"/>`}
+  let t='';for(let i=0;i<8;i++)t+=`<rect x="${482+i*33}" y="312" width="22" height="22" rx="4" fill="${['#ff3b2a','#ff7a3f','#f7c948','#fff2b0','#dcecf5','#8fc0dc','#4b93bf','#2f6f9c'][i]}"/>`;
+  return `<svg viewBox="0 0 800 400" role="img" aria-label="Drawing of a dark control panel with red lights, coloured buttons, a screen, a knob and a slider"><rect x="8" y="16" width="784" height="380" rx="30" fill="#0d1116"/><rect x="8" y="6" width="784" height="376" rx="30" fill="#2a313b"/><g fill="#d5dbe1"><circle cx="34" cy="32" r="7"/><circle cx="766" cy="32" r="7"/><circle cx="34" cy="356" r="7"/><circle cx="766" cy="356" r="7"/></g>${s}<rect x="482" y="54" width="250" height="104" rx="10" fill="#0d1116"/><g fill="#bcd7e8"><rect x="504" y="76" width="150" height="10"/><rect x="504" y="98" width="96" height="10"/><rect x="504" y="120" width="126" height="10"/></g><circle cx="538" cy="238" r="50" fill="#0d1116"/><circle cx="538" cy="232" r="48" fill="#cfd5db"/><circle cx="538" cy="232" r="36" fill="#f4f6f8"/><path d="M538 202v18" stroke="#cf2019" stroke-width="8" stroke-linecap="round"/><path d="M622 240h110" stroke="#0d1116" stroke-width="14" stroke-linecap="round"/><rect x="664" y="212" width="26" height="54" rx="8" fill="#ff7a3f"/>${t}</svg>`};
+document.querySelectorAll('[data-panel]').forEach(f=>f.insertAdjacentHTML('afterbegin',panel()));
+
+/* The project list and the player's menus are both read from the articles above */
+const arts=[...document.querySelectorAll('article.project')];
+$('rows').innerHTML=arts.map(a=>`<a class="row" href="#${a.id}"><div class="panel">${panel()}</div><div><h3>${esc(a.dataset.title)}</h3><p>${esc(a.querySelector('.lead').textContent)}</p><b>Open project</b></div></a>`).join('');
+
+let sound=false,light=true,best=0,ac;
+const menus={
+  root:{t:'Johan',items:[{t:'Projects',go:'projects'},{t:'About me',h:'about'},{t:'Contact',h:'contact'},{t:'Boxer Robban',go:'game'},{t:'Settings',go:'set'}]},
+  projects:{t:'Projects',items:arts.map(a=>({t:a.dataset.title,go:'p-'+a.id}))},
+  set:{t:'Settings',items:[
+    {t:()=>'Clicker: '+(sound?'on':'off'),f:()=>{sound=!sound;beep(1200,.03)}},
+    {t:()=>'Backlight: '+(light?'on':'off'),f:()=>{light=!light;$('lcd').classList.toggle('dim',!light)}}]},
+  game:{t:'Boxer Robban',game:1,items:[]}};
+arts.forEach((a,i)=>menus['p-'+a.id]={t:'Now playing',art:a,n:i+1,items:[{t:'Open project',h:a.id}]});
+
+const stack=[['root',0]];let els=[],raf=0,punch=()=>{};
+const cur=()=>stack[stack.length-1], menu=()=>menus[cur()[0]];
+function beep(f,len){
+  if(!sound)return;
+  try{ac??=new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.type='square';o.frequency.value=f;g.gain.setValueAtTime(.05,t);g.gain.exponentialRampToValueAtTime(.001,t+len);o.connect(g).connect(ac.destination);o.start();o.stop(t+len)}catch{}
+}
+function render(way=''){
+  cancelAnimationFrame(raf);
+  const m=menu(),v=$('view'),had=v.contains(document.activeElement);
+  $('ttl').textContent=m.t;
+  const rows=m.items.map(i=>{const t=esc(typeof i.t==='function'?i.t():i.t);return `<li>${i.h?`<a href="#${i.h}">${t}</a>`:`<button type="button"${i.go?' class="sub"':''}>${t}</button>`}</li>`}).join('');
+  if(m.game)v.innerHTML=`<canvas class="${way}" width="142" height="100" tabindex="0" role="img" aria-label="Boxing game. Press the red button to punch the bugs before they reach Robban."></canvas>`;
+  else if(m.art)v.innerHTML=`<div class="now ${way}"><div><span class="art">${panel()}</span><span>${m.n} of ${arts.length}<b>${esc(m.art.dataset.title)}</b>${esc(m.art.dataset.by||'')}</span></div><span class="bar"></span><ul class="menu">${rows}</ul></div>`;
+  else v.innerHTML=`<ul class="menu ${way}">${rows}</ul>`;
+  els=[...v.querySelectorAll('.menu a,.menu button')];
+  els.forEach((e,i)=>{e.addEventListener('focus',()=>select(i));e.addEventListener('pointerenter',()=>select(i));if(!e.href)e.addEventListener('click',()=>{select(i);act(m.items[i])})});
+  if(m.game)game(v.firstChild);else select(cur()[1],1);
+  if(had)(m.game?v.firstChild:els[cur()[1]]).focus({preventScroll:true});
+}
+function select(n,quiet){
+  n=Math.max(0,Math.min(els.length-1,n));
+  if(n!==cur()[1]&&!quiet)beep(1500,.015);
+  cur()[1]=n;els.forEach((e,i)=>e.classList.toggle('on',i===n));
+  const u=$('view').querySelector('ul');if(u&&!menu().art){const y=n*40;if(y<u.scrollTop)u.scrollTop=y;else if(y+40>u.scrollTop+200)u.scrollTop=y-160}
+}
+function act(i){if(i.go){stack.push([i.go,0]);beep(900,.03);render('fwd')}else{i.f();render()}}
+const ok=()=>menu().game?punch():els[cur()[1]].click();
+const back=()=>{if(stack.length>1){stack.pop();beep(700,.03);render('bck')}};
+const step=d=>{if(!menu().game)select(cur()[1]+d)};
+
+/* Wheel: drag around it anywhere, or press its four labels. 24 degrees is one step. */
+const w=$('wheel');let last=null,acc=0,sum=0;
+const ang=e=>{const r=w.getBoundingClientRect();return Math.atan2(e.clientY-r.top-r.height/2,e.clientX-r.left-r.width/2)*180/Math.PI};
+const push=d=>{acc+=d;while(Math.abs(acc)>=24){const s=Math.sign(acc);step(s);acc-=24*s}};
+w.addEventListener('pointerdown',e=>{sum=0;if(e.target.id==='ok')return;last=ang(e);acc=0});
+w.addEventListener('pointermove',e=>{if(last===null||!e.buttons)return;const a=ang(e);let d=a-last;if(d>180)d-=360;if(d<-180)d+=360;last=a;sum+=Math.abs(d);if(sum>8&&!w.classList.contains('drag')){w.classList.add('drag');w.setPointerCapture(e.pointerId)}push(d)});
+for(const x of['pointerup','pointercancel'])addEventListener(x,()=>{last=null;w.classList.remove('drag')});
+w.addEventListener('click',e=>{if(sum>8&&e.detail){e.stopPropagation();e.preventDefault()}sum=0},true);
+w.addEventListener('wheel',e=>{e.preventDefault();push(Math.max(-12,Math.min(12,e.deltaY/4)))},{passive:false});
+$('ok').addEventListener('click',ok);$('play').addEventListener('click',ok);$('back').addEventListener('click',back);
+$('prev').addEventListener('click',()=>step(-1));$('next').addEventListener('click',()=>step(1));
+$('player').addEventListener('keydown',e=>{
+  const inV=$('view').contains(document.activeElement);
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();step(e.key==='ArrowDown'?1:-1);if(inV)els[cur()[1]]?.focus({preventScroll:true})}
+  else if(e.key==='Escape'||e.key==='ArrowLeft'){e.preventDefault();back()}
+  else if(menu().game&&inV&&(e.key===' '||e.key==='Enter')){e.preventDefault();if(!e.repeat)punch()}
+});
+
+/* Boxer Robban: punch the bugs before they get to you */
+function game(c){
+  const g=c.getContext('2d',{willReadFrequently:true}),P=[22,41,58];
+  let on=false,score=0,x=160,sp=48,arm=0,pop=0,over=false,t0=0,tick=0;
+  punch=()=>{
+    if(!on){on=true;over=false;score=0;x=160;sp=48;arm=0;return}
+    if(arm>0)return;
+    arm=.22;beep(200,.05);
+    if(x<90&&x>56){score++;best=Math.max(best,score);pop=.25;x=150+Math.random()*50;sp+=5;beep(1000,.05)}
+  };
+  c.onclick=punch;
+  const R=(a,b,w,h)=>g.fillRect(Math.round(a),Math.round(b),w,h);
+  const E=(a,b,r,s)=>{g.beginPath();g.ellipse(a,b,r,s,0,0,7);g.fill()};
+  const ink=k=>g.fillStyle=k?'#000':'#fff';
+  const words=(s,y)=>{g.font='600 11px "Pixelify Sans",monospace';g.textAlign='center';g.fillText(s,71,y)};
+  function dog(y,a){
+    ink(1);E(27,64+y,12,15);R(17,74+y,20,10);R(18,82+y,6,10-y);R(30,82+y,6,10-y);R(17,91,9,3);R(29,91,9,3);   // body, legs, feet
+    ink(0);E(31,62+y,6,10);R(17,75+y,20,2);                                                                          // chest, belt
+    ink(1);E(29,34+y,16,15);ink(0);E(29,34+y,14,13);                                                                 // head
+    ink(1);E(42,41+y,11,9);R(48,34+y,6,5);E(16,31+y,5,10);E(33,30+y,3,4);                                            // muzzle, nose, ear, eye
+    ink(0);R(34,28+y,2,2);R(36,43+y,14,1);R(46,44+y,2,3);                                                            // glint, mouth, tooth
+    const r=a>0?30:0;                                                                                                // punching arm
+    ink(0);R(28,56+y,20+r,9);ink(1);R(29,57+y,18+r,7);ink(0);E(50+r,60+y,10,9);ink(1);E(50+r,60+y,8,7);ink(0);R(47+r,56+y,4,2);
+  }
+  function bug(a,k){ink(1);E(a,64,9,6);E(a-9,63,4,4);for(let i=-1;i<2;i++)R(a+i*5+(k?1:-1),69,2,5);R(a-13,56,2,5);ink(0);R(a-1,59,1,9);R(a-11,62,2,2)}
+  function draw(t){
+    raf=requestAnimationFrame(draw);
+    if(!c.isConnected)return cancelAnimationFrame(raf);
+    const d=Math.min(.05,(t-t0)/1000||0);t0=t;tick+=d;arm=Math.max(0,arm-d);pop=Math.max(0,pop-d);
+    if(on){x-=sp*d;if(x<50){on=false;over=true;beep(140,.3)}}
+    g.fillStyle='#fff';g.fillRect(0,0,142,100);
+    ink(1);R(0,94,142,2);
+    dog(on?Math.floor(tick*4)%2:0,arm);
+    if(on)bug(x,Math.floor(tick*8)%2);
+    if(pop){ink(1);for(let i=0;i<8;i++){const q=i*.785,r=14-pop*24;R(88+Math.cos(q)*r,60+Math.sin(q)*r,3,3)}}
+    ink(1);g.textAlign='right';g.font='600 11px "Pixelify Sans",monospace';g.fillText('Bugs '+score,137,12);
+    if(!on){g.textAlign='center';g.fillText(over?'Best '+best:'Punch',104,42);g.fillText(over?'Try again?':'the bugs!',104,55);g.fillText('Press red',104,80)}
+    const I=g.getImageData(0,0,142,100),p=I.data;                                                                    // two tones only, like the old screens
+    for(let i=0;i<p.length;i+=4){const k=p[i]<140;p[i]=P[0];p[i+1]=P[1];p[i+2]=P[2];p[i+3]=k?255:0}
+    g.clearRect(0,0,142,100);g.putImageData(I,0,0);
+  }
+  raf=requestAnimationFrame(draw);
+}
+
+/* Which page to show follows the address: #players-atlas opens that project */
+function route(){
+  const id=location.hash.slice(1),a=arts.find(x=>x.id===id);
+  document.body.dataset.view=a?'project':'home';
+  arts.forEach(x=>x.classList.toggle('open',x===a));
+  if(a)scrollTo({top:0,behavior:'instant'});
+  else if(id)$(id)?.scrollIntoView();
+}
+/* Yellow notes are for Johan only: visitors to the live site never see them, or a section holding nothing else */
+if(location.hostname.endsWith('github.io')){
+  document.querySelectorAll('.todo').forEach(e=>e.remove());
+  document.querySelectorAll('.sec,.why>div').forEach(e=>{if(!e.querySelector('p,ol,dl'))e.remove()});
+}
+addEventListener('hashchange',route);
+render();route();
+}
+</script>
+</body>
+</html>
